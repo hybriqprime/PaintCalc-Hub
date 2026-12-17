@@ -10,7 +10,9 @@
     "seed": "node src/seed.js",
     "import-products": "node src/importProducts.js",
     "api-check": "node scripts/apiCheck.js",
-    "review-products": "node scripts/reviewProducts.js"
+    "review-products": "node scripts/reviewProducts.js",
+    "import-bands": "node src/importColourBands.js",
+    "band-check": "node scripts/bandCheck.js"
   },
   "license": "ISC",
   "dependencies": {

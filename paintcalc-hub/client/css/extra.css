@@ -9,3 +9,36 @@
 .checks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 6px; }
 label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 input[type="checkbox"] { width: auto; }
+/* Hidden things stay hidden, even on elements that have their own display style */
+[hidden] { display: none !important; }
+
+/* Product editor */
+.pack-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  margin: 8px 0;
+}
+.checks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 6px; }
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+input[type="checkbox"] { width: auto; }
+
+/* Colour bands (product editor) */
+.band {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 10px 0;
+  background: #fafbfc;
+}
+.band-head { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+
+/* Product + colour band pickers (estimate, step 3) */
+.surface-pick {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  align-items: start;
+}

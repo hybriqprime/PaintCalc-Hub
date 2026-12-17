@@ -10,6 +10,15 @@ const packSizeSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// One colour band with its own prices, e.g. "Light" or "Deep"
+const colourBandSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    packSizes: [packSizeSchema],
+  },
+  { _id: false }
+);
+
 const productSchema = new mongoose.Schema(
   {
     brand: { type: String, required: true, trim: true }, // "CAP PLC", "Dulux", ...
@@ -28,7 +37,13 @@ const productSchema = new mongoose.Schema(
     isVerified: { type: Boolean, default: false },
 
     recommendedCoats: { type: Number, min: 1, default: null },
+
+    // Default packs and prices. Used when the product has no colour bands,
+    // and as the fallback when no band was chosen.
     packSizes: [packSizeSchema],
+
+    // Optional: a separate set of pack prices for each colour band
+    colourBands: [colourBandSchema],
 
     technicalSource: { type: String, trim: true, default: '' }, // where the data came from
     lastUpdated: { type: Date, default: Date.now },
@@ -40,13 +55,30 @@ const productSchema = new mongoose.Schema(
 // The same brand cannot have two products with the same name
 productSchema.index({ brand: 1, name: 1 }, { unique: true });
 
-// Safety rule: no "verified" product without the data the engine needs
+// Safety rules
 productSchema.pre('validate', function () {
+  // Colour bands: no duplicate names, and every band needs packs
+  const seen = new Set();
+  for (const band of this.colourBands) {
+    const key = String(band.name || '').toLowerCase();
+    if (seen.has(key)) {
+      this.invalidate('colourBands', `Colour band "${band.name}" is listed twice`);
+    }
+    seen.add(key);
+    if (band.packSizes.length === 0) {
+      this.invalidate('colourBands', `Colour band "${band.name}" needs at least one pack size`);
+    }
+  }
+
+  // No "verified" product without the data the engine needs
   if (this.isVerified) {
+    const hasPacks =
+      this.packSizes.length > 0 || this.colourBands.some((band) => band.packSizes.length > 0);
+
     if (!(this.spreadingRate > 0)) {
       this.invalidate('isVerified', 'Cannot verify a product without a spreading rate');
     }
-    if (this.packSizes.length === 0) {
+    if (!hasPacks) {
       this.invalidate('isVerified', 'Cannot verify a product without pack sizes');
     }
     if (this.surfaceTypes.length === 0) {

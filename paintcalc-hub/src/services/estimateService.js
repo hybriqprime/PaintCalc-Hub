@@ -12,6 +12,7 @@ function userError(message) {
 
 // input = { rooms, selectedProducts, wastagePercentage, doorAreaM2,
 //           windowAreaM2, labourCost, sundriesCost }
+// selectedProducts = [ { surfaceType, product, colourBand } ]
 async function buildEstimate(input) {
   const selected = input.selectedProducts || [];
 
@@ -19,14 +20,18 @@ async function buildEstimate(input) {
   const ids = selected.map((item) => item.product);
   const products = await Product.find({ _id: { $in: ids } });
 
-  // 2. Build { surfaceType: product } for the engine
+  // 2. Build { surfaceType: product } and { surfaceType: colour band } for the engine
   const productsBySurface = {};
+  const coloursBySurface = {};
   for (const item of selected) {
     const product = products.find((p) => String(p._id) === String(item.product));
     if (!product) {
       throw userError(`Product not found for ${item.surfaceType}`);
     }
     productsBySurface[item.surfaceType] = product;
+    if (item.colourBand) {
+      coloursBySurface[item.surfaceType] = item.colourBand;
+    }
   }
 
   // 3. Run the engine. Its errors are messages meant for the user
@@ -35,6 +40,7 @@ async function buildEstimate(input) {
     return calculateEstimate({
       rooms: input.rooms,
       productsBySurface,
+      coloursBySurface,
       wastagePercentage: input.wastagePercentage ?? defaults.wastagePercentage,
       doorAreaM2: input.doorAreaM2 ?? defaults.doorAreaM2,
       windowAreaM2: input.windowAreaM2 ?? defaults.windowAreaM2,

@@ -1,0 +1,215 @@
+[
+  {
+    "brand": "CAP PLC",
+    "name": "Caplux Emulsion",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 4, "price": 14000 }, { "litres": 20, "price": 62968 }] },
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 13713 }, { "litres": 20, "price": 58841 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 12924 }, { "litres": 20, "price": 57388 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 4, "price": 13029 }, { "litres": 20, "price": 57931 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "CAP Acrylic Satin",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 4, "price": 23347 }, { "litres": 20, "price": 111406 }] },
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 22085 }, { "litres": 20, "price": 109921 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 22845 }, { "litres": 20, "price": 106338 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 4, "price": 24619 }, { "litres": 20, "price": 109365 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Caplux Textured",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 20, "price": 81527 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 78358 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 81702 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 20, "price": 85230 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Caplux Gloss",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 4, "price": 41040 }] },
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 40215 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 42816 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 4, "price": 43217 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Vinyl Matt Emulsion - SQ",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 4, "price": 12307.7 }, { "litres": 20, "price": 54442.77 }] },
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 12307.7 }, { "litres": 20, "price": 59496.88 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 14567.07 }, { "litres": 20, "price": 63237.1 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Satin",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 4, "price": 27334.95 }, { "litres": 20, "price": 120630.31 }] },
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 26053.62 }, { "litres": 20, "price": 117718.53 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 27334.95 }, { "litres": 20, "price": 126661.82 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Matt",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 20, "price": 143577 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 133380.63 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 122431.75 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Gloss",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 4, "price": 33302.01 }] },
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 33001.51 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 37703.39 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Trade Smooth",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 20, "price": 128336.33 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 121180.54 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 127942.01 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Fine Build",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 20, "price": 94506.33 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 82060.13 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 84317.63 }] }
+    ]
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Silk",
+    "colourBands": [
+      { "name": "White", "packSizes": [{ "litres": 20, "price": 117824.68 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 116822.65 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 117824.68 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Gloss",
+    "colourBands": [
+      { "name": "Brilliant White", "packSizes": [{ "litres": 4, "price": 50901.74 }] },
+      { "name": "Black", "packSizes": [{ "litres": 4, "price": 53771.6 }] },
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 49577.53 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 54271.25 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 4, "price": 62474.3 }] },
+      { "name": "Rich Extra Deep", "packSizes": [{ "litres": 4, "price": 68601.66 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Eggshell",
+    "colourBands": [
+      { "name": "Brilliant White", "packSizes": [{ "litres": 4, "price": 47812.89 }] },
+      { "name": "Black", "packSizes": [{ "litres": 4, "price": 47376.1 }] },
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 41092.88 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 45360.09 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 4, "price": 52416.1 }] },
+      { "name": "Rich Extra Deep", "packSizes": [{ "litres": 4, "price": 52416.1 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Emulsion - Core 10",
+    "colourBands": [
+      { "name": "Brilliant White", "packSizes": [{ "litres": 4, "price": 26826.34 }] },
+      { "name": "Jasmine White / Off White / Butter Milk / Soft Stone", "packSizes": [{ "litres": 4, "price": 26595.36 }, { "litres": 20, "price": 127190.08 }] },
+      { "name": "Magnolia / Lunar Grey / Dove Grey", "packSizes": [{ "litres": 4, "price": 29003.92 }, { "litres": 20, "price": 131872.9 }] },
+      { "name": "Calabash", "packSizes": [{ "litres": 4, "price": 30482.94 }, { "litres": 20, "price": 131872.9 }] },
+      { "name": "Dark Grey", "packSizes": [{ "litres": 4, "price": 30278.7 }, { "litres": 20, "price": 138707.28 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Emulsion - Other Colours",
+    "colourBands": [
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 30252.22 }, { "litres": 20, "price": 144678.72 }] },
+      { "name": "Medium", "packSizes": [{ "litres": 4, "price": 35991.53 }, { "litres": 20, "price": 163642.29 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 37825.69 }, { "litres": 20, "price": 172123.13 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 4, "price": 37825.69 }, { "litres": 20, "price": 172123.13 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Luxurious Silk - Core 10",
+    "colourBands": [
+      { "name": "Brilliant White", "packSizes": [{ "litres": 4, "price": 36504.69 }] },
+      { "name": "Jasmine White / Off White / Butter Milk / Soft Stone", "packSizes": [{ "litres": 4, "price": 36322.18 }, { "litres": 20, "price": 168392.92 }] },
+      { "name": "Magnolia / Lunar Grey / Dove Grey", "packSizes": [{ "litres": 4, "price": 37946.39 }, { "litres": 20, "price": 165656.4 }] },
+      { "name": "Calabash", "packSizes": [{ "litres": 4, "price": 39944.19 }, { "litres": 20, "price": 169086.6 }] },
+      { "name": "Dark Grey", "packSizes": [{ "litres": 4, "price": 36892.92 }, { "litres": 20, "price": 177539.94 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Luxurious Silk - Other Colours",
+    "colourBands": [
+      { "name": "Light", "packSizes": [{ "litres": 4, "price": 43112.85 }, { "litres": 20, "price": 177059.15 }] },
+      { "name": "Medium", "packSizes": [{ "litres": 4, "price": 45040.72 }, { "litres": 20, "price": 192336.02 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 4, "price": 47293.32 }, { "litres": 20, "price": 201951.68 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 4, "price": 47293.32 }, { "litres": 20, "price": 201951.68 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Weathershield Textured",
+    "colourBands": [
+      { "name": "Brilliant White", "packSizes": [{ "litres": 20, "price": 137729.7 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 131516.46 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 142356.96 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 20, "price": 143796.5 }] },
+      { "name": "Rich Extra Deep", "packSizes": [{ "litres": 20, "price": 168660.7 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Weathershield Textured Matt",
+    "colourBands": [
+      { "name": "Brilliant White", "packSizes": [{ "litres": 20, "price": 153293.1 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 150130.99 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 161468.73 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 20, "price": 162996.55 }] },
+      { "name": "Rich Extra Deep", "packSizes": [{ "litres": 20, "price": 187023.73 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Weathershield Ultra Textured",
+    "colourBands": [
+      { "name": "Brilliant White", "packSizes": [{ "litres": 20, "price": 142637.34 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 140818.71 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 154931.5 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 20, "price": 156422.45 }] },
+      { "name": "Rich Extra Deep", "packSizes": [{ "litres": 20, "price": 174025.04 }] }
+    ]
+  },
+  {
+    "brand": "Dulux",
+    "name": "Weathershield Smooth",
+    "colourBands": [
+      { "name": "Brilliant White", "packSizes": [{ "litres": 20, "price": 173988.16 }] },
+      { "name": "Light", "packSizes": [{ "litres": 20, "price": 148386.86 }] },
+      { "name": "Deep", "packSizes": [{ "litres": 20, "price": 167874.05 }] },
+      { "name": "Extra Deep", "packSizes": [{ "litres": 20, "price": 169571.59 }] },
+      { "name": "Rich Extra Deep", "packSizes": [{ "litres": 20, "price": 169571.59 }] }
+    ]
+  }
+]

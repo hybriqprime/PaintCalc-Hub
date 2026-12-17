@@ -27,7 +27,38 @@ const fakeProduct = {
   ],
 };
 
+// FAKE product with colour bands. Default prices = the highest band (Deep).
+const bandedProduct = {
+  ...fakeProduct,
+  _id: 'test-banded',
+  packSizes: [{ litres: 4, price: 4000 }],
+  colourBands: [
+    { name: 'White', packSizes: [{ litres: 4, price: 3000 }] },
+    { name: 'Deep', packSizes: [{ litres: 4, price: 4000 }] },
+  ],
+};
+
 const options = { doorAreaM2: 2, windowAreaM2: 1.5 };
+
+const bedroomWalls = {
+  name: 'Bedroom',
+  length: 4,
+  width: 3,
+  height: 2.7,
+  doors: 1,
+  windows: 2,
+  surfaceType: 'interior_wall',
+  coats: 2,
+};
+
+function wallEstimate(product, colours) {
+  return calculateEstimate({
+    rooms: [bedroomWalls],
+    productsBySurface: { interior_wall: product },
+    coloursBySurface: colours,
+    ...options,
+  });
+}
 
 test('wall area: 2 × (L + W) × H minus doors and windows', () => {
   const room = { name: 'Bedroom', length: 4, width: 3, height: 2.7, doors: 1, windows: 2, surfaceType: 'interior_wall' };
@@ -51,7 +82,7 @@ test('pack conversion picks the cheapest combination covering the litres', () =>
 
 test('full estimate works end to end', () => {
   const estimate = calculateEstimate({
-    rooms: [{ name: 'Bedroom', length: 4, width: 3, height: 2.7, doors: 1, windows: 2, surfaceType: 'interior_wall', coats: 2 }],
+    rooms: [bedroomWalls],
     productsBySurface: { interior_wall: fakeProduct },
     wastagePercentage: 10,
     ...options,
@@ -86,4 +117,49 @@ test('missing pack prices give litres and packs but no cost', () => {
   });
   assert.strictEqual(estimate.totals.totalProjectCost, null);
   assert.strictEqual(estimate.warnings.length, 1);
+});
+
+// ---------- Colour bands ----------
+
+test('colour band: the chosen band prices are used', () => {
+  // 7.216 L needed → 2 × 4L in either band
+  const white = wallEstimate(bandedProduct, { interior_wall: 'White' });
+  assert.strictEqual(white.totals.totalMaterialCost, 6000); // 2 × 3000
+  assert.strictEqual(white.materials[0].name, 'TestPaint (White)');
+  assert.strictEqual(white.materials[0].colourBand, 'White');
+  assert.strictEqual(white.warnings.length, 0);
+
+  const deep = wallEstimate(bandedProduct, { interior_wall: 'Deep' });
+  assert.strictEqual(deep.totals.totalMaterialCost, 8000); // 2 × 4000
+});
+
+test('colour band: the same product in two bands is bought and priced separately', () => {
+  const estimate = calculateEstimate({
+    rooms: [bedroomWalls, { name: 'Ceiling', length: 4, width: 3, surfaceType: 'ceiling', coats: 2 }],
+    productsBySurface: { interior_wall: bandedProduct, ceiling: bandedProduct },
+    coloursBySurface: { interior_wall: 'White', ceiling: 'Deep' },
+    ...options,
+  });
+  assert.deepStrictEqual(
+    estimate.materials.map((m) => m.name),
+    ['TestPaint (White)', 'TestPaint (Deep)']
+  );
+  // walls: 7.216 L → 2 × 4L White = 6000; ceiling: 2.64 L → 1 × 4L Deep = 4000
+  assert.strictEqual(estimate.totals.totalMaterialCost, 10000);
+});
+
+test('colour band: no band chosen falls back to the default prices with a warning', () => {
+  const estimate = wallEstimate(bandedProduct, {});
+  assert.strictEqual(estimate.totals.totalMaterialCost, 8000); // 2 × 4000
+  assert.strictEqual(estimate.warnings.length, 1);
+  assert.match(estimate.warnings[0], /colour band/);
+});
+
+test('colour band: an unknown band is refused', () => {
+  assert.throws(() => wallEstimate(bandedProduct, { interior_wall: 'Blue' }), /was not found/);
+});
+
+test('colour band: a banded product with no default prices needs a band', () => {
+  const noDefaults = { ...bandedProduct, packSizes: [] };
+  assert.throws(() => wallEstimate(noDefaults, {}), /choose a colour band/);
 });

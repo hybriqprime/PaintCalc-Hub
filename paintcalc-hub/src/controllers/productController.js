@@ -10,6 +10,7 @@ const EDITABLE_FIELDS = [
   'spreadingRate',
   'recommendedCoats',
   'packSizes',
+  'colourBands',
   'technicalSource',
   'isVerified',
   'active',

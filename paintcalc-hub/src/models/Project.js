@@ -14,12 +14,13 @@ const projectSchema = new mongoose.Schema(
     rooms: [roomSchema],
 
     // One chosen product per surface type, e.g.
-    // { surfaceType: 'interior_wall', product: <Product id> }
+    // { surfaceType: 'interior_wall', product: <Product id>, colourBand: 'Light' }
     selectedProducts: [
       {
         _id: false,
         surfaceType: { type: String, enum: SURFACE_TYPES, required: true },
         product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
+        colourBand: { type: String, trim: true, default: '' }, // '' = none chosen
       },
     ],
 

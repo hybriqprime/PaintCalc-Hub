@@ -4,6 +4,76 @@ import { esc, money, surfaceLabel } from '../utils.js';
 // These must match the surface types in src/config/surfaceTypes.js
 const SURFACES = ['interior_wall', 'exterior_wall', 'ceiling'];
 
+// An empty box means "not set" (null), never zero
+const number = (value) => (value === '' ? null : Number(value));
+
+const priceText = (price) =>
+  typeof price === 'number' ? money(price) : '<span class="muted">no price</span>';
+
+// The "Pack sizes" column of the list
+function packSummary(p) {
+  const bands = p.colourBands || [];
+
+  if (bands.length === 0) {
+    return p.packSizes.length
+      ? p.packSizes.map((k) => `${k.litres}L: ${priceText(k.price)}`).join('<br>')
+      : '<span class="muted">none</span>';
+  }
+
+  // With colour bands: show the price range for each tin size
+  const byLitres = new Map();
+  for (const band of bands) {
+    for (const k of band.packSizes) {
+      if (!byLitres.has(k.litres)) byLitres.set(k.litres, []);
+      if (typeof k.price === 'number') byLitres.get(k.litres).push(k.price);
+    }
+  }
+  const lines = [...byLitres.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([litres, prices]) => {
+      if (prices.length === 0) return `${litres}L: <span class="muted">no price</span>`;
+      const low = Math.min(...prices);
+      const high = Math.max(...prices);
+      return `${litres}L: ${low === high ? money(low) : `${money(low)} – ${money(high)}`}`;
+    });
+
+  return `<span class="muted">${bands.length} colour bands</span><br>${lines.join('<br>')}`;
+}
+
+// One row of a pack list: litres + price + remove button
+function packRow(pack) {
+  return `
+    <div class="pack-row">
+      <label>Litres<input class="pack-litres" type="number" step="any" min="0.01" value="${pack.litres ?? ''}"></label>
+      <label>Price (₦)<input class="pack-price" type="number" step="any" min="0" value="${pack.price ?? ''}" placeholder="not set"></label>
+      <button type="button" class="btn small danger remove-pack">Remove</button>
+    </div>`;
+}
+
+// One colour band: a name and its own packs
+function bandBlock(band) {
+  const packs = band.packSizes && band.packSizes.length ? band.packSizes : [{}];
+  return `
+    <div class="band">
+      <div class="band-head">
+        <label>Colour band name<input class="band-name" value="${esc(band.name || '')}" placeholder="e.g. Light"></label>
+        <button type="button" class="btn small danger remove-band">Remove band</button>
+      </div>
+      <div class="band-packs">${packs.map(packRow).join('')}</div>
+      <button type="button" class="btn small add-band-pack">+ Add pack</button>
+    </div>`;
+}
+
+// Reads the litres and prices out of a container of pack rows
+function readPacks(container) {
+  return [...container.querySelectorAll('.pack-row')]
+    .map((row) => ({
+      litres: Number(row.querySelector('.pack-litres').value),
+      price: number(row.querySelector('.pack-price').value),
+    }))
+    .filter((pack) => pack.litres > 0); // blank rows are ignored
+}
+
 export async function renderProducts(main) {
   const user = getUser();
   const isAdmin = Boolean(user && user.role === 'admin');
@@ -21,17 +91,6 @@ export async function renderProducts(main) {
   function drawList(message) {
     const rows = products
       .map((p) => {
-        const packs = p.packSizes.length
-          ? p.packSizes
-              .map(
-                (k) =>
-                  `${k.litres}L: ${
-                    typeof k.price === 'number' ? money(k.price) : '<span class="muted">no price</span>'
-                  }`
-              )
-              .join('<br>')
-          : '<span class="muted">none</span>';
-
         const surfaces = p.surfaceTypes.length
           ? p.surfaceTypes.map(surfaceLabel).join(', ')
           : '<span class="muted">not set</span>';
@@ -41,7 +100,7 @@ export async function renderProducts(main) {
             <td><strong>${esc(p.brand)} ${esc(p.name)}</strong><br><span class="muted">${esc(p.category)}</span></td>
             <td>${surfaces}</td>
             <td class="num">${p.spreadingRate ?? '—'}</td>
-            <td>${packs}</td>
+            <td>${packSummary(p)}</td>
             <td>
               ${
                 p.isVerified
@@ -81,16 +140,6 @@ export async function renderProducts(main) {
     }
   }
 
-  // One row of the pack sizes list: litres + price + remove button
-  function packRow(pack) {
-    return `
-      <div class="pack-row">
-        <label>Litres<input class="pack-litres" type="number" step="any" min="0.01" value="${pack.litres ?? ''}"></label>
-        <label>Price (₦)<input class="pack-price" type="number" step="any" min="0" value="${pack.price ?? ''}" placeholder="not set"></label>
-        <button type="button" class="btn small danger remove-pack">Remove</button>
-      </div>`;
-  }
-
   // ---------- The add / edit form ----------
   function drawForm(product) {
     const isNew = !product;
@@ -102,10 +151,12 @@ export async function renderProducts(main) {
       spreadingRate: null,
       recommendedCoats: null,
       packSizes: [],
+      colourBands: [],
       technicalSource: '',
       isVerified: false,
       active: true,
     };
+    const bands = p.colourBands || [];
 
     main.innerHTML = `
       <div class="page-head"><h1>${isNew ? 'Add product' : `Edit ${esc(p.brand)} ${esc(p.name)}`}</h1></div>
@@ -130,9 +181,17 @@ export async function renderProducts(main) {
           </div>
 
           <div class="full">
-            <strong>Pack sizes and prices</strong>
+            <strong>Default pack sizes and prices</strong>
+            <p class="muted">Used when the product has no colour bands, and as the fallback when no colour band is chosen. If the product has colour bands, enter the <strong>highest</strong> band price here, so a quote is never too low.</p>
             <div id="packs">${(p.packSizes.length ? p.packSizes : [{}]).map(packRow).join('')}</div>
             <button type="button" class="btn small" id="add-pack">+ Add pack size</button>
+          </div>
+
+          <div class="full">
+            <strong>Colour bands (optional)</strong>
+            <p class="muted">Add these only if the price list gives different prices for different colours (for example White, Light, Deep).</p>
+            <div id="bands">${bands.map(bandBlock).join('')}</div>
+            <button type="button" class="btn small" id="add-band">+ Add colour band</button>
           </div>
 
           <label class="full">Technical source (where the numbers came from)
@@ -154,16 +213,23 @@ export async function renderProducts(main) {
 
     const form = main.querySelector('#form');
     const packsBox = form.querySelector('#packs');
+    const bandsBox = form.querySelector('#bands');
 
-    form.querySelector('#add-pack').onclick = () => {
-      packsBox.insertAdjacentHTML('beforeend', packRow({}));
-    };
-    // One listener handles every Remove button, including rows added later
-    packsBox.onclick = (e) => {
-      if (e.target.classList.contains('remove-pack')) {
-        e.target.closest('.pack-row').remove();
+    // One listener handles every button, including rows and bands added later
+    form.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t.id === 'add-pack') {
+        packsBox.insertAdjacentHTML('beforeend', packRow({}));
+      } else if (t.id === 'add-band') {
+        bandsBox.insertAdjacentHTML('beforeend', bandBlock({}));
+      } else if (t.classList.contains('add-band-pack')) {
+        t.closest('.band').querySelector('.band-packs').insertAdjacentHTML('beforeend', packRow({}));
+      } else if (t.classList.contains('remove-band')) {
+        t.closest('.band').remove();
+      } else if (t.classList.contains('remove-pack')) {
+        t.closest('.pack-row').remove();
       }
-    };
+    });
     form.querySelector('#cancel').onclick = () => drawList();
 
     form.onsubmit = async (e) => {
@@ -172,8 +238,12 @@ export async function renderProducts(main) {
       const button = form.querySelector('button[type=submit]');
       const data = new FormData(form);
 
-      // An empty box means "not set" (null), never zero
-      const number = (value) => (value === '' ? null : Number(value));
+      const colourBands = [...bandsBox.querySelectorAll('.band')]
+        .map((band) => ({
+          name: band.querySelector('.band-name').value.trim(),
+          packSizes: readPacks(band),
+        }))
+        .filter((band) => band.name || band.packSizes.length); // blank bands are ignored
 
       const body = {
         brand: data.get('brand').trim(),
@@ -182,12 +252,8 @@ export async function renderProducts(main) {
         spreadingRate: number(data.get('spreadingRate')),
         recommendedCoats: number(data.get('recommendedCoats')),
         surfaceTypes: data.getAll('surfaceTypes'),
-        packSizes: [...form.querySelectorAll('.pack-row')]
-          .map((row) => ({
-            litres: Number(row.querySelector('.pack-litres').value),
-            price: number(row.querySelector('.pack-price').value),
-          }))
-          .filter((pack) => pack.litres > 0), // blank rows are ignored
+        packSizes: readPacks(packsBox),
+        colourBands,
         technicalSource: data.get('technicalSource').trim(),
         isVerified: data.get('isVerified') === 'on',
         active: data.get('active') === 'on',

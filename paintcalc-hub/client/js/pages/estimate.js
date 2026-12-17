@@ -14,6 +14,7 @@ function freshState() {
     project: { clientName: '', clientPhone: '', location: '', projectType: 'Residential' },
     rooms: [],
     selected: {}, // { interior_wall: '<product id>' }
+    bands: {}, // { interior_wall: 'Light' }  (colour band per surface)
     productsBySurface: {}, // products loaded from the API
     settings: { wastagePercentage: 10, labourCost: 0, sundriesCost: 0 },
     calculatedWith: null, // the settings used for the estimate on screen
@@ -42,6 +43,7 @@ function buildPayload() {
     selectedProducts: usedSurfaces().map((surface) => ({
       surfaceType: surface,
       product: state.selected[surface],
+      colourBand: state.bands[surface] || '',
     })),
     wastagePercentage: state.settings.wastagePercentage,
     labourCost: state.settings.labourCost,
@@ -53,8 +55,15 @@ function isUsable(product) {
   return product.isVerified === true && product.spreadingRate > 0;
 }
 
+function packsPriced(packs) {
+  return packs.length > 0 && packs.every((p) => typeof p.price === 'number');
+}
+
+// With colour bands, every band needs prices. Without, the normal packs do.
 function hasAllPrices(product) {
-  return product.packSizes.length > 0 && product.packSizes.every((p) => typeof p.price === 'number');
+  const bands = product.colourBands || [];
+  if (bands.length > 0) return bands.every((band) => packsPriced(band.packSizes));
+  return packsPriced(product.packSizes);
 }
 
 // Loads a saved project from the server into the wizard
@@ -83,6 +92,7 @@ async function loadProject(id) {
   }));
   for (const item of project.selectedProducts) {
     state.selected[item.surfaceType] = item.product;
+    state.bands[item.surfaceType] = item.colourBand || '';
   }
   state.settings = {
     wastagePercentage: project.wastagePercentage,
@@ -272,7 +282,7 @@ function step2(body, redraw) {
   drawRooms();
 }
 
-// ---------- Step 3: Products ----------
+// ---------- Step 3: Products (and colour bands) ----------
 
 async function step3(body, redraw) {
   body.innerHTML = '<p class="muted">Loading products…</p>';
@@ -302,19 +312,26 @@ async function step3(body, redraw) {
       })
       .join('');
 
+    // The colour band box stays hidden until the chosen product has colour bands
     return `
-      <label>${surfaceLabel(surface)}
-        <select name="${surface}" required>
-          <option value="">Select a product…</option>
-          ${options}
-        </select>
-        ${anyUsable ? '' : '<span class="hint">No verified product for this surface yet.</span>'}
-      </label>`;
+      <div class="surface-pick" data-surface="${surface}">
+        <label>${surfaceLabel(surface)}
+          <select name="product_${surface}" required>
+            <option value="">Select a product…</option>
+            ${options}
+          </select>
+          ${anyUsable ? '' : '<span class="hint">No verified product for this surface yet.</span>'}
+        </label>
+        <label class="band-label" hidden>Colour band
+          <select name="band_${surface}" disabled></select>
+          <span class="band-info muted"></span>
+        </label>
+      </div>`;
   }
 
   body.innerHTML = `
     <h2>Step 3 — Products</h2>
-    <p class="muted">Choose a paint for each surface type. Only products with a verified spreading rate can be used.</p>
+    <p class="muted">Choose a paint for each surface type. Only products with a verified spreading rate can be used. Some products are priced by colour band, so pick the band that matches the colour.</p>
     <form id="form" class="form-grid">
       ${usedSurfaces().map(picker).join('')}
       <div id="error" class="full"></div>
@@ -324,10 +341,76 @@ async function step3(body, redraw) {
       </div>
     </form>`;
 
+  const form = body.querySelector('#form');
+
+  function currentProduct(surface) {
+    const id = form.elements[`product_${surface}`].value;
+    return (state.productsBySurface[surface] || []).find((p) => p._id === id);
+  }
+
+  // Shows the pack prices of the chosen band, e.g. "4L ₦13,713 · 20L ₦58,841"
+  function showBandInfo(surface) {
+    const product = currentProduct(surface);
+    const bandName = form.elements[`band_${surface}`].value;
+    const band = product && (product.colourBands || []).find((b) => b.name === bandName);
+    const info = form.querySelector(`[data-surface="${surface}"] .band-info`);
+    info.textContent = band
+      ? band.packSizes
+          .map((k) => `${k.litres}L ${typeof k.price === 'number' ? money(k.price) : 'no price'}`)
+          .join(' · ')
+      : '';
+  }
+
+  // Shows or hides the colour band box, depending on the chosen product
+  function syncBand(surface) {
+    const product = currentProduct(surface);
+    const bands = product ? product.colourBands || [] : [];
+    const label = form.querySelector(`[data-surface="${surface}"] .band-label`);
+    const select = form.elements[`band_${surface}`];
+
+    if (bands.length === 0) {
+      label.hidden = true;
+      select.disabled = true; // disabled boxes are left out of the form data
+      select.required = false;
+      select.innerHTML = '';
+      showBandInfo(surface);
+      return;
+    }
+
+    const wanted = select.value || state.bands[surface] || '';
+    select.innerHTML =
+      '<option value="">Select a colour band…</option>' +
+      bands
+        .map(
+          (b) =>
+            `<option value="${esc(b.name)}" ${b.name === wanted ? 'selected' : ''}>${esc(b.name)}</option>`
+        )
+        .join('');
+    label.hidden = false;
+    select.disabled = false;
+    select.required = true;
+    showBandInfo(surface);
+  }
+
+  usedSurfaces().forEach(syncBand); // sets up bands when editing a saved project
+
+  form.addEventListener('change', (e) => {
+    const name = e.target.name || '';
+    if (name.startsWith('product_')) syncBand(name.slice('product_'.length));
+    else if (name.startsWith('band_')) showBandInfo(name.slice('band_'.length));
+  });
+
   body.querySelector('#back').onclick = () => { state.step = 2; redraw(); };
-  body.querySelector('#form').onsubmit = (e) => {
+
+  form.onsubmit = (e) => {
     e.preventDefault();
-    state.selected = Object.fromEntries(new FormData(e.target));
+    const data = Object.fromEntries(new FormData(form));
+    state.selected = {};
+    state.bands = {};
+    for (const surface of usedSurfaces()) {
+      state.selected[surface] = data[`product_${surface}`];
+      state.bands[surface] = data[`band_${surface}`] || '';
+    }
     state.estimate = null;
     state.step = 4;
     redraw();

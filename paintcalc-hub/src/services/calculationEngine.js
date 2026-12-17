@@ -155,7 +155,49 @@ function convertLitresToPacks(litresNeeded, packSizes) {
   };
 }
 
-// ---------- 4. Product safety check ----------
+// ---------- 4. Colour bands ----------
+
+// Returns a plain copy of the product holding ONLY the fields the engine uses,
+// with the pack prices of the chosen colour band.
+//  - Product has no bands:           its normal packSizes are used.
+//  - Product has bands, band chosen: that band's packs are used.
+//  - Product has bands, none chosen: the default packSizes are used (and the
+//    estimate warns about it). If there are no defaults, a band is required.
+function applyColourBand(product, bandName) {
+  const label = `${product.brand} ${product.name}`;
+  const bands = product.colourBands || [];
+
+  const base = {
+    _id: product._id,
+    brand: product.brand,
+    name: product.name,
+    active: product.active,
+    surfaceTypes: product.surfaceTypes,
+    spreadingRate: product.spreadingRate,
+    isVerified: product.isVerified,
+    colourBand: null,
+    usingDefaultPrices: false,
+  };
+
+  if (bands.length === 0) {
+    return { ...base, packSizes: product.packSizes };
+  }
+
+  if (!bandName) {
+    if (!product.packSizes || product.packSizes.length === 0) {
+      throw new Error(`${label}: choose a colour band`);
+    }
+    return { ...base, packSizes: product.packSizes, usingDefaultPrices: true };
+  }
+
+  const band = bands.find((b) => b.name === bandName);
+  if (!band) {
+    throw new Error(`${label}: colour band "${bandName}" was not found`);
+  }
+  return { ...base, packSizes: band.packSizes, colourBand: band.name };
+}
+
+// ---------- 5. Product safety check ----------
 
 function assertProductUsable(product, surfaceType) {
   const name = `${product.brand} ${product.name}`;
@@ -170,12 +212,13 @@ function assertProductUsable(product, surfaceType) {
   }
 }
 
-// ---------- 5. The full estimate ----------
+// ---------- 6. The full estimate ----------
 
 /**
  * input = {
  *   rooms: [ { name, length, width, height, doors, windows, surfaceType, coats } ],
  *   productsBySurface: { interior_wall: <product>, ceiling: <product>, ... },
+ *   coloursBySurface: { interior_wall: 'Light', ... },   (optional)
  *   wastagePercentage, doorAreaM2, windowAreaM2, labourCost, sundriesCost
  * }
  */
@@ -185,22 +228,27 @@ function calculateEstimate(input) {
   const windowAreaM2 = nonNegative(input.windowAreaM2, 'Window area');
   const labourCost = nonNegative(input.labourCost ?? 0, 'Labour cost');
   const sundriesCost = nonNegative(input.sundriesCost ?? 0, 'Sundries cost');
+  const coloursBySurface = input.coloursBySurface || {};
 
   if (!input.rooms || input.rooms.length === 0) {
     throw new Error('Add at least one room or area');
   }
 
   const roomResults = [];
-  const productGroups = new Map(); // one entry per product, litres added up
+  const productGroups = new Map(); // one entry per product AND colour band
+  const warnings = [];
 
   for (const room of input.rooms) {
     const area = calculateRoomArea(room, { doorAreaM2, windowAreaM2 });
     const coats = positive(room.coats, `${room.name || 'Room'}: coats`);
 
-    const product = input.productsBySurface[room.surfaceType];
-    if (!product) {
+    const chosen = input.productsBySurface[room.surfaceType];
+    if (!chosen) {
       throw new Error(`No product selected for ${room.surfaceType.replace('_', ' ')}`);
     }
+
+    // Pick the pack prices of the chosen colour band (if the product has bands)
+    const product = applyColourBand(chosen, coloursBySurface[room.surfaceType]);
     assertProductUsable(product, room.surfaceType);
 
     const litres = calculatePaintLitres(area.netArea, coats, product.spreadingRate);
@@ -215,11 +263,17 @@ function calculateEstimate(input) {
       litresBeforeWastage: round2(litres),
     });
 
-    // Add litres per PRODUCT (not per room) so we buy tins once for the
-    // whole job instead of rounding up room by room.
-    const key = String(product._id ?? `${product.brand}-${product.name}`);
+    // Add litres per PRODUCT + COLOUR BAND (not per room), so tins are bought
+    // once for the whole job instead of rounding up room by room. The same
+    // product in two different bands is bought and priced separately.
+    const key = `${String(product._id ?? `${product.brand}-${product.name}`)}|${product.colourBand || ''}`;
     if (!productGroups.has(key)) {
       productGroups.set(key, { product, litres: 0, netArea: 0 });
+      if (product.usingDefaultPrices) {
+        warnings.push(
+          `${product.brand} ${product.name}: no colour band chosen, so the default (highest) prices are used`
+        );
+      }
     }
     const group = productGroups.get(key);
     group.litres += litres;
@@ -227,7 +281,6 @@ function calculateEstimate(input) {
   }
 
   const materials = [];
-  const warnings = [];
 
   for (const group of productGroups.values()) {
     const { product } = group;
@@ -241,7 +294,9 @@ function calculateEstimate(input) {
     materials.push({
       productId: product._id ?? null,
       brand: product.brand,
-      name: product.name,
+      // Shown on the estimate and the quotation, e.g. "Caplux Emulsion (Light)"
+      name: product.colourBand ? `${product.name} (${product.colourBand})` : product.name,
+      colourBand: product.colourBand,
       spreadingRate: product.spreadingRate,
       netArea: round2(group.netArea),
       litresBeforeWastage: round2(group.litres),
@@ -274,5 +329,6 @@ module.exports = {
   calculatePaintLitres,
   applyWastage,
   convertLitresToPacks,
+  applyColourBand,
   calculateEstimate,
 };
