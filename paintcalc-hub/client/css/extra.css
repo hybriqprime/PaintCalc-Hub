@@ -1,0 +1,11 @@
+/* Product editor */
+.pack-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+  align-items: end;
+  margin: 8px 0;
+}
+.checks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 6px; }
+label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+input[type="checkbox"] { width: auto; }

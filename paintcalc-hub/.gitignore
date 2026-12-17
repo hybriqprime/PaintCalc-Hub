@@ -1,0 +1,5 @@
+node_modules
+.env
+data/products-backup.json
+data/capProducts.old.json
+data/productsRaw.js

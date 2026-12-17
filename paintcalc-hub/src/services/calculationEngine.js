@@ -1,0 +1,278 @@
+'use strict';
+
+// ---------- Small helper functions ----------
+
+// Round to 2 decimal places (for display and money)
+function round2(n) {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+// Turn a value into a number, or stop with a clear message
+function toNumber(value, label) {
+  const n = Number(value);
+  if (value === '' || value === null || value === undefined || Number.isNaN(n)) {
+    throw new Error(`${label} must be a number`);
+  }
+  return n;
+}
+
+function positive(value, label) {
+  const n = toNumber(value, label);
+  if (n <= 0) throw new Error(`${label} must be greater than 0`);
+  return n;
+}
+
+function nonNegative(value, label) {
+  const n = toNumber(value, label);
+  if (n < 0) throw new Error(`${label} cannot be negative`);
+  return n;
+}
+
+// ---------- 1. Area calculators (one per kind of surface) ----------
+
+// Walls: 2 × (length + width) × height, minus doors and windows
+function calculateWallArea(room, { doorAreaM2, windowAreaM2 }) {
+  const label = room.name || 'Room';
+  const length = positive(room.length, `${label}: length`);
+  const width = positive(room.width, `${label}: width`);
+  const height = positive(room.height, `${label}: height`);
+  const doors = nonNegative(room.doors ?? 0, `${label}: doors`);
+  const windows = nonNegative(room.windows ?? 0, `${label}: windows`);
+
+  const grossArea = 2 * (length + width) * height;
+  const deductions = doors * doorAreaM2 + windows * windowAreaM2;
+  const netArea = grossArea - deductions;
+
+  if (netArea <= 0) {
+    throw new Error(`${label}: doors and windows take up more than the wall area`);
+  }
+  return { grossArea, deductions, netArea };
+}
+
+// Ceiling: length × width (no doors or windows to deduct)
+function calculateCeilingArea(room) {
+  const label = room.name || 'Room';
+  const length = positive(room.length, `${label}: length`);
+  const width = positive(room.width, `${label}: width`);
+  const grossArea = length * width;
+  return { grossArea, deductions: 0, netArea: grossArea };
+}
+
+// Which calculator to use for each surface type.
+// To add a new surface type, add one line here.
+const AREA_CALCULATORS = {
+  interior_wall: calculateWallArea,
+  exterior_wall: calculateWallArea,
+  ceiling: calculateCeilingArea,
+};
+
+function calculateRoomArea(room, options) {
+  const calculator = AREA_CALCULATORS[room.surfaceType];
+  if (!calculator) {
+    throw new Error(`${room.name || 'Room'}: unsupported surface type "${room.surfaceType}"`);
+  }
+  return calculator(room, options);
+}
+
+// ---------- 2. Paint quantity ----------
+
+// litres = area × coats ÷ spreading rate
+function calculatePaintLitres(netArea, coats, spreadingRate) {
+  return (netArea * coats) / spreadingRate;
+}
+
+// litres × (1 + wastage%)   e.g. 10 means 10%
+function applyWastage(litres, wastagePercentage) {
+  return litres * (1 + wastagePercentage / 100);
+}
+
+// ---------- 3. Convert litres into real tins ----------
+
+// Finds the combination of tins that covers AT LEAST the litres needed.
+//  - If every pack has a price: picks the CHEAPEST combination.
+//  - If prices are missing: picks the combination with the LEAST excess paint.
+// It works in hundredths of a litre so we avoid decimal errors.
+function convertLitresToPacks(litresNeeded, packSizes) {
+  if (!packSizes || packSizes.length === 0) {
+    throw new Error('This product has no pack sizes');
+  }
+
+  const SCALE = 100;
+  const target = Math.ceil(Number((litresNeeded * SCALE).toFixed(6)));
+
+  // Largest first, so when two options tie we prefer fewer, bigger tins
+  const packs = packSizes
+    .map((p) => ({
+      litres: p.litres,
+      price: typeof p.price === 'number' ? p.price : null,
+      units: Math.round(p.litres * SCALE),
+    }))
+    .sort((a, b) => b.litres - a.litres);
+
+  const allPriced = packs.every((p) => p.price !== null);
+  const costOf = (pack) => (allPriced ? pack.price : pack.units);
+
+  // best[i] = lowest cost to buy AT LEAST i units of paint
+  const best = new Array(target + 1).fill(Infinity);
+  const choice = new Array(target + 1).fill(-1); // which pack was added last
+  best[0] = 0;
+
+  for (let i = 1; i <= target; i++) {
+    for (let k = 0; k < packs.length; k++) {
+      const previous = Math.max(0, i - packs[k].units);
+      const cost = best[previous] + costOf(packs[k]);
+      if (cost < best[i]) {
+        best[i] = cost;
+        choice[i] = k;
+      }
+    }
+  }
+
+  // Walk backwards to count how many of each pack were chosen
+  const counts = {};
+  let i = target;
+  while (i > 0) {
+    const k = choice[i];
+    counts[k] = (counts[k] || 0) + 1;
+    i = Math.max(0, i - packs[k].units);
+  }
+
+  const chosen = Object.keys(counts).map((k) => {
+    const pack = packs[k];
+    const quantity = counts[k];
+    return {
+      litres: pack.litres,
+      quantity,
+      unitPrice: pack.price,
+      lineTotal: allPriced ? round2(pack.price * quantity) : null,
+    };
+  });
+
+  return {
+    packs: chosen,
+    litresPurchased: round2(chosen.reduce((sum, p) => sum + p.litres * p.quantity, 0)),
+    cost: allPriced ? round2(chosen.reduce((sum, p) => sum + p.lineTotal, 0)) : null,
+  };
+}
+
+// ---------- 4. Product safety check ----------
+
+function assertProductUsable(product, surfaceType) {
+  const name = `${product.brand} ${product.name}`;
+  if (product.active === false) {
+    throw new Error(`${name} is no longer active`);
+  }
+  if (!product.surfaceTypes.includes(surfaceType)) {
+    throw new Error(`${name} is not set up for ${surfaceType.replace('_', ' ')}`);
+  }
+  if (product.isVerified !== true || !(product.spreadingRate > 0)) {
+    throw new Error(`${name} does not have a verified spreading rate yet`);
+  }
+}
+
+// ---------- 5. The full estimate ----------
+
+/**
+ * input = {
+ *   rooms: [ { name, length, width, height, doors, windows, surfaceType, coats } ],
+ *   productsBySurface: { interior_wall: <product>, ceiling: <product>, ... },
+ *   wastagePercentage, doorAreaM2, windowAreaM2, labourCost, sundriesCost
+ * }
+ */
+function calculateEstimate(input) {
+  const wastagePercentage = nonNegative(input.wastagePercentage ?? 10, 'Wastage');
+  const doorAreaM2 = nonNegative(input.doorAreaM2, 'Door area');
+  const windowAreaM2 = nonNegative(input.windowAreaM2, 'Window area');
+  const labourCost = nonNegative(input.labourCost ?? 0, 'Labour cost');
+  const sundriesCost = nonNegative(input.sundriesCost ?? 0, 'Sundries cost');
+
+  if (!input.rooms || input.rooms.length === 0) {
+    throw new Error('Add at least one room or area');
+  }
+
+  const roomResults = [];
+  const productGroups = new Map(); // one entry per product, litres added up
+
+  for (const room of input.rooms) {
+    const area = calculateRoomArea(room, { doorAreaM2, windowAreaM2 });
+    const coats = positive(room.coats, `${room.name || 'Room'}: coats`);
+
+    const product = input.productsBySurface[room.surfaceType];
+    if (!product) {
+      throw new Error(`No product selected for ${room.surfaceType.replace('_', ' ')}`);
+    }
+    assertProductUsable(product, room.surfaceType);
+
+    const litres = calculatePaintLitres(area.netArea, coats, product.spreadingRate);
+
+    roomResults.push({
+      name: room.name,
+      surfaceType: room.surfaceType,
+      grossArea: round2(area.grossArea),
+      deductions: round2(area.deductions),
+      netArea: round2(area.netArea),
+      coats,
+      litresBeforeWastage: round2(litres),
+    });
+
+    // Add litres per PRODUCT (not per room) so we buy tins once for the
+    // whole job instead of rounding up room by room.
+    const key = String(product._id ?? `${product.brand}-${product.name}`);
+    if (!productGroups.has(key)) {
+      productGroups.set(key, { product, litres: 0, netArea: 0 });
+    }
+    const group = productGroups.get(key);
+    group.litres += litres;
+    group.netArea += area.netArea;
+  }
+
+  const materials = [];
+  const warnings = [];
+
+  for (const group of productGroups.values()) {
+    const { product } = group;
+    const litresWithWastage = applyWastage(group.litres, wastagePercentage);
+    const packResult = convertLitresToPacks(litresWithWastage, product.packSizes);
+
+    if (packResult.cost === null) {
+      warnings.push(`${product.brand} ${product.name}: pack prices are missing, so cost cannot be calculated`);
+    }
+
+    materials.push({
+      productId: product._id ?? null,
+      brand: product.brand,
+      name: product.name,
+      spreadingRate: product.spreadingRate,
+      netArea: round2(group.netArea),
+      litresBeforeWastage: round2(group.litres),
+      wastagePercentage,
+      litresWithWastage: round2(litresWithWastage),
+      packs: packResult.packs,
+      litresPurchased: packResult.litresPurchased,
+      cost: packResult.cost,
+    });
+  }
+
+  const allMaterialsPriced = materials.every((m) => m.cost !== null);
+  const totalMaterialCost = allMaterialsPriced
+    ? round2(materials.reduce((sum, m) => sum + m.cost, 0))
+    : null;
+
+  const totalProjectCost =
+    totalMaterialCost === null ? null : round2(totalMaterialCost + labourCost + sundriesCost);
+
+  return {
+    rooms: roomResults,
+    materials,
+    totals: { totalMaterialCost, labourCost, sundriesCost, totalProjectCost },
+    warnings,
+  };
+}
+
+module.exports = {
+  calculateRoomArea,
+  calculatePaintLitres,
+  applyWastage,
+  convertLitresToPacks,
+  calculateEstimate,
+};

@@ -1,0 +1,519 @@
+[
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Vinyl Matt Emulsion - SQ",
+    "category": "Vinyl Matt Emulsion",
+    "surfaceTypes": [],
+    "spreadingRate": 9,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 14567.07
+      },
+      {
+        "litres": 20,
+        "price": 63237.1
+      }
+    ],
+    "technicalSource": "CAP PLC Sandtex Colour Chart, July 2024 (coverage on well-primed surfaces); CAP PLC Sandtex price list effective 11 November 2024 (total prices incl. 7.5% VAT). Surface suitability not explicitly stated in the colour chart. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Satin",
+    "category": "Satin Emulsion",
+    "surfaceTypes": [],
+    "spreadingRate": 17,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 27334.95
+      },
+      {
+        "litres": 20,
+        "price": 126661.82
+      }
+    ],
+    "technicalSource": "CAP PLC Sandtex Colour Chart, July 2024 (coverage on well-primed surfaces); CAP PLC Sandtex price list effective 11 November 2024 (total prices incl. 7.5% VAT). Surface suitability not explicitly stated in the colour chart. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Matt",
+    "category": "Matt Textured Exterior Paint",
+    "surfaceTypes": [
+      "exterior_wall"
+    ],
+    "spreadingRate": 3,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 143577
+      }
+    ],
+    "technicalSource": "CAP PLC Sandtex Colour Chart, July 2024 (coverage on well-primed surfaces); CAP PLC Sandtex price list effective 11 November 2024 (total prices incl. 7.5% VAT). Chart describes it as a subtly textured matt finish suitable as an external finish. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Gloss",
+    "category": "Gloss Paint",
+    "surfaceTypes": [],
+    "spreadingRate": 17,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 37703.39
+      }
+    ],
+    "technicalSource": "CAP PLC Sandtex Colour Chart, July 2024 (coverage on well-primed surfaces); CAP PLC Sandtex price list effective 11 November 2024 (total prices incl. 7.5% VAT). Chart describes a durable finish resistant to weather elements; substrate not specified. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Trade Smooth",
+    "category": "Smooth Exterior Paint",
+    "surfaceTypes": [
+      "exterior_wall"
+    ],
+    "spreadingRate": 15,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 128336.33
+      }
+    ],
+    "technicalSource": "CAP PLC Sandtex Colour Chart, July 2024 (coverage on well-primed surfaces); CAP PLC Sandtex price list effective 11 November 2024 (total prices incl. 7.5% VAT). Chart describes it as a durable exterior finish. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Fine Build",
+    "category": "Fine Textured Paint",
+    "surfaceTypes": [
+      "interior_wall",
+      "exterior_wall"
+    ],
+    "spreadingRate": 1.25,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 94506.33
+      }
+    ],
+    "technicalSource": "CAP PLC Sandtex Colour Chart, July 2024 (coverage on well-primed surfaces); CAP PLC Sandtex price list effective 11 November 2024 (total prices incl. 7.5% VAT). Chart says suitable for interior and exterior surfaces. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Sandtex Silk",
+    "category": "Silk Finish Paint",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 117824.68
+      }
+    ],
+    "technicalSource": "CAP PLC Sandtex price list effective 11 November 2024 (total prices incl. 7.5% VAT). No matching technical spreading-rate source located. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Gloss",
+    "category": "Gloss Paint",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 68601.66
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Emulsion - Core 10",
+    "category": "Emulsion Paint",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 30482.94
+      },
+      {
+        "litres": 20,
+        "price": 138707.28
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Do not assume this is identical to Dulux Acrylic PVA. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Emulsion - Other Colours",
+    "category": "Emulsion Paint",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 37825.69
+      },
+      {
+        "litres": 20,
+        "price": 172123.13
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Luxurious Silk - Core 10",
+    "category": "Silk Emulsion",
+    "surfaceTypes": [
+      "interior_wall"
+    ],
+    "spreadingRate": 9,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 39944.19
+      },
+      {
+        "litres": 20,
+        "price": 177539.94
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Spreading-rate reference: Dulux Luxurious Silk TDS, 8-10 m2/L; confirm formulation match. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Luxurious Silk - Other Colours",
+    "category": "Silk Emulsion",
+    "surfaceTypes": [
+      "interior_wall"
+    ],
+    "spreadingRate": 9,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 47293.32
+      },
+      {
+        "litres": 20,
+        "price": 201951.68
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Spreading-rate reference: Dulux Luxurious Silk TDS, 8-10 m2/L; confirm formulation match. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Weathershield Textured",
+    "category": "Textured Exterior Paint",
+    "surfaceTypes": [
+      "exterior_wall"
+    ],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 168660.7
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Separate Dulux Tex TDS is not assumed to match this product. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Weathershield Textured Matt",
+    "category": "Textured Exterior Matt Paint",
+    "surfaceTypes": [
+      "exterior_wall"
+    ],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 187023.73
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Separate Dulux Tex TDS is not assumed to match this product. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Weathershield Ultra Textured",
+    "category": "Heavy Textured Exterior Paint",
+    "surfaceTypes": [
+      "exterior_wall"
+    ],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 174025.04
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Separate Dulux Tex TDS is not assumed to match this product. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Weathershield Smooth",
+    "category": "Smooth Exterior Paint",
+    "surfaceTypes": [
+      "exterior_wall"
+    ],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 173988.16
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Separate Dulux Tex TDS is not assumed to match this product. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "Dulux",
+    "name": "Eggshell",
+    "category": "Eggshell Paint",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 52416.1
+      }
+    ],
+    "technicalSource": "CAP PLC Dulux Regular Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Caplux Emulsion",
+    "category": "Matt Emulsion",
+    "surfaceTypes": [
+      "interior_wall",
+      "exterior_wall",
+      "ceiling"
+    ],
+    "spreadingRate": 10,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 14000
+      },
+      {
+        "litres": 20,
+        "price": 62968
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Technical source: CAPLUX Emulsion Technical Data Sheet 107 (2016; third-party hosted copy). Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "CAP Acrylic Satin",
+    "category": "Acrylic Satin Paint",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 24619
+      },
+      {
+        "litres": 20,
+        "price": 111406
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Caplux Textured",
+    "category": "Textured Paint",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 85230
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Caplux Gloss",
+    "category": "Gloss Paint",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 43217
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image. Highest colour-band price used per pack size.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "CAP Stabilizing Solution",
+    "category": "Surface Preparation",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 20,
+        "price": 77732
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "CAP Screeding Filler",
+    "category": "Screeding Filler",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 12745
+      },
+      {
+        "litres": 20,
+        "price": 52501
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Caplux DampShield",
+    "category": "Damp Proofing",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 54718
+      },
+      {
+        "litres": 20,
+        "price": 272943
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Caplux Plaster Primer",
+    "category": "Primer",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 30584
+      },
+      {
+        "litres": 20,
+        "price": 149425
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Undercoat White",
+    "category": "Undercoat",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 33330
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Red Oxide Primer",
+    "category": "Metal Primer",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 32846
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Biocidal Wash",
+    "category": "Surface Treatment",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 14200
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Alkali Resisting Primer",
+    "category": "Primer",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 41550
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  },
+  {
+    "brand": "CAP PLC",
+    "name": "Thinner 41",
+    "category": "Thinner",
+    "surfaceTypes": [],
+    "spreadingRate": null,
+    "packSizes": [
+      {
+        "litres": 4,
+        "price": 17072
+      }
+    ],
+    "technicalSource": "CAP PLC Caplux Paints Price List, effective 18 May 2026; total prices incl. 7.5% VAT, as shown in the supplied price-list image.",
+    "isVerified": false
+  }
+]
