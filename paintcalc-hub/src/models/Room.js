@@ -2,10 +2,12 @@ const mongoose = require('mongoose');
 const { SURFACE_TYPES } = require('../config/surfaceTypes');
 const defaults = require('../config/defaults');
 
-// A door or window measured one by one, in metres
+// A door, window or other open space measured one by one, in metres.
+// kind 'other' also has a name typed by the painter (arch, hatch, wardrobe ...).
 const openingSchema = new mongoose.Schema(
   {
-    kind: { type: String, enum: ['door', 'window'], required: true },
+    kind: { type: String, enum: ['door', 'window', 'other'], required: true },
+    label: { type: String, trim: true, default: '' },
     width: { type: Number, required: true, min: 0.01 },
     height: { type: Number, required: true, min: 0.01 },
     quantity: {
@@ -41,14 +43,14 @@ const roomSchema = new mongoose.Schema({
     },
   },
   width: { type: Number, required: true, min: 0 },
-  height: { type: Number, min: 0, default: 0 }, // not needed for ceilings
+  height: { type: Number, min: 0, default: 0 }, // not needed for ceilings and floors
 
   // Older projects stored only counts. They still work: the engine uses
   // the standard door and window sizes from config/defaults.js for them.
   doors: { type: Number, min: 0, default: 0 },
   windows: { type: Number, min: 0, default: 0 },
 
-  // The way to enter doors and windows now: each one measured
+  // The way to enter doors, windows and other openings now: each one measured
   openings: [openingSchema],
 
   surfaceType: { type: String, enum: SURFACE_TYPES, required: true },

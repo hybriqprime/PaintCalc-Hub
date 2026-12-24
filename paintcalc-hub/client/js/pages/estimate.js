@@ -17,10 +17,10 @@ const METHODS = {
 const FLAT_SURFACES = ['ceiling', 'floor'];
 const isFlat = (surfaceType) => FLAT_SURFACES.includes(surfaceType);
 
-// Starting sizes (metres) for a new door or window line. They are only
-// suggestions: the painter changes them to the real measurements.
-// They equal the standard sizes the server uses for older projects.
-const STANDARD_OPENINGS = {
+// ONLY for older projects that were saved with door and window COUNTS.
+// These are the sizes the app used for them back then, so their totals stay
+// the same when the project is opened. New doors and windows are never given a size.
+const LEGACY_SIZES = {
   door: { width: 0.9, height: 2.1 },
   window: { width: 1.2, height: 1.2 },
 };
@@ -104,15 +104,16 @@ async function loadProject(id) {
   state.rooms = project.rooms.map((r) => {
     const openings = (r.openings || []).map((o) => ({
       kind: o.kind,
+      label: o.label || '',
       width: o.width,
       height: o.height,
       quantity: o.quantity,
     }));
 
-    // Older projects stored only counts. Show them as openings of the standard
-    // sizes (the same sizes the server used), so they can be checked and changed.
-    if (r.doors > 0) openings.push({ kind: 'door', ...STANDARD_OPENINGS.door, quantity: r.doors });
-    if (r.windows > 0) openings.push({ kind: 'window', ...STANDARD_OPENINGS.window, quantity: r.windows });
+    // Older projects stored only counts. Show them as openings of the sizes the
+    // app used back then, so the totals stay the same and the painter can correct them.
+    if (r.doors > 0) openings.push({ kind: 'door', label: '', ...LEGACY_SIZES.door, quantity: r.doors });
+    if (r.windows > 0) openings.push({ kind: 'window', label: '', ...LEGACY_SIZES.window, quantity: r.windows });
 
     return {
       name: r.name,
@@ -203,25 +204,31 @@ function step1(body, redraw) {
 
 // ---------- Step 2: Measurements (three methods) ----------
 
-// One door or window line: width, height and how many of that size
+// One opening line. Width and height start EMPTY: the painter types the real
+// measurement, and the form will not accept the line until both are filled in.
+// 'other' also asks for a name (arch, hatch, built-in wardrobe ...).
 function openingRow(kind) {
-  const std = STANDARD_OPENINGS[kind];
+  const first =
+    kind === 'other'
+      ? '<label>Name<input class="op-label" required placeholder="e.g. arch, hatch"></label>'
+      : `<strong>${kind === 'door' ? 'Door' : 'Window'}</strong>`;
+
   return `
     <div class="opening-row" data-kind="${kind}">
-      <strong>${kind === 'door' ? 'Door' : 'Window'}</strong>
-      <label>Width (m)<input class="op-width" type="number" step="0.01" min="0.01" value="${std.width}" required></label>
-      <label>Height (m)<input class="op-height" type="number" step="0.01" min="0.01" value="${std.height}" required></label>
+      ${first}
+      <label>Width (m)<input class="op-width" type="number" step="0.01" min="0.01" required></label>
+      <label>Height (m)<input class="op-height" type="number" step="0.01" min="0.01" required></label>
       <label>Qty<input class="op-qty" type="number" step="1" min="1" value="1" required></label>
       <button type="button" class="btn small danger remove-opening">Remove</button>
     </div>`;
 }
 
-// For the room list, e.g. "1 × door 0.9 × 2.1 m"
+// For the room list, e.g. "1 × door 0.9 × 2.1 m" or "1 × Arch 1 × 2.2 m"
 function openingsText(room) {
   if (isFlat(room.surfaceType)) return '—';
   if (!room.openings || room.openings.length === 0) return '<span class="muted">none</span>';
   return room.openings
-    .map((o) => `${o.quantity} × ${o.kind} ${o.width} × ${o.height} m`)
+    .map((o) => `${o.quantity} × ${esc(o.kind === 'other' ? o.label || 'opening' : o.kind)} ${o.width} × ${o.height} m`)
     .join('<br>');
 }
 
@@ -255,12 +262,13 @@ function step2(body, redraw) {
       <label>Coats<input name="coats" type="number" step="1" min="1" value="2" required></label>
 
       <div class="openings full" id="openings-block">
-        <strong>Doors and windows</strong>
-        <p class="muted">Measure each opening. The sizes shown are only starting values, so change them to the real ones. Use Qty when several are the same size.</p>
+        <strong>Doors, windows and other openings</strong>
+        <p class="muted">Measure every opening on this wall and type its real width and height. Nothing is assumed, because sizes differ. Their area is taken off the wall. Use Qty when several are exactly the same size.</p>
         <div id="openings"></div>
         <div class="actions">
           <button type="button" class="btn small" id="add-door">+ Add door</button>
           <button type="button" class="btn small" id="add-window">+ Add window</button>
+          <button type="button" class="btn small" id="add-other">+ Add other opening</button>
         </div>
       </div>
 
@@ -321,6 +329,7 @@ function step2(body, redraw) {
     const t = e.target;
     if (t.id === 'add-door') openingsBox.insertAdjacentHTML('beforeend', openingRow('door'));
     else if (t.id === 'add-window') openingsBox.insertAdjacentHTML('beforeend', openingRow('window'));
+    else if (t.id === 'add-other') openingsBox.insertAdjacentHTML('beforeend', openingRow('other'));
     else if (t.classList.contains('remove-opening')) t.closest('.opening-row').remove();
   });
 
@@ -333,7 +342,7 @@ function step2(body, redraw) {
 
     box.innerHTML = `
       <div class="table-wrap"><table>
-        <thead><tr><th>Area</th><th>Surface</th><th>Size (m)</th><th>Doors and windows</th><th class="num">Coats</th><th></th></tr></thead>
+        <thead><tr><th>Area</th><th>Surface</th><th>Size (m)</th><th>Openings</th><th class="num">Coats</th><th></th></tr></thead>
         <tbody>
           ${state.rooms
             .map(
@@ -369,16 +378,20 @@ function step2(body, redraw) {
 
     const openings = flat
       ? []
-      : [...openingsBox.querySelectorAll('.opening-row')].map((row) => ({
-          kind: row.dataset.kind,
-          width: Number(row.querySelector('.op-width').value),
-          height: Number(row.querySelector('.op-height').value),
-          quantity: Number(row.querySelector('.op-qty').value),
-        }));
+      : [...openingsBox.querySelectorAll('.opening-row')].map((row) => {
+          const labelInput = row.querySelector('.op-label');
+          return {
+            kind: row.dataset.kind,
+            label: labelInput ? labelInput.value.trim() : '',
+            width: Number(row.querySelector('.op-width').value),
+            height: Number(row.querySelector('.op-height').value),
+            quantity: Number(row.querySelector('.op-qty').value),
+          };
+        });
 
     // A quick check so the painter sees the problem straight away
     if (openings.some((o) => o.height > height)) {
-      showError(body, 'A door or window is taller than the wall. Check the heights.');
+      showError(body, 'An opening is taller than the wall. Check the heights.');
       return;
     }
     body.querySelector('#error').innerHTML = '';
@@ -622,7 +635,7 @@ function estimateHtml(est) {
 
     <h3>Measurements</h3>
     <div class="table-wrap"><table>
-      <thead><tr><th>Area</th><th>Surface</th><th class="num">Gross m²</th><th class="num">Doors/windows m²</th><th class="num">Net m²</th><th class="num">Coats</th><th class="num">Litres</th></tr></thead>
+      <thead><tr><th>Area</th><th>Surface</th><th class="num">Gross m²</th><th class="num">Openings m²</th><th class="num">Net m²</th><th class="num">Coats</th><th class="num">Litres</th></tr></thead>
       <tbody>${roomRows}</tbody>
     </table></div>
 

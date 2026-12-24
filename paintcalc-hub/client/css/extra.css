@@ -1,14 +1,3 @@
-/* Product editor */
-.pack-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
-  gap: 10px;
-  align-items: end;
-  margin: 8px 0;
-}
-.checks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 6px; }
-label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
-input[type="checkbox"] { width: auto; }
 /* Hidden things stay hidden, even on elements that have their own display style */
 [hidden] { display: none !important; }
 
@@ -41,4 +30,25 @@ input[type="checkbox"] { width: auto; }
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
   align-items: start;
+}
+
+/* Doors, windows and other openings (estimate, step 2) */
+.openings {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  background: #fafbfc;
+}
+.opening-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 1.2fr) 1fr 1fr 80px auto;
+  gap: 10px;
+  align-items: end;
+  margin: 8px 0;
+}
+.opening-row > strong { padding-bottom: 10px; }
+
+@media (max-width: 800px) {
+  .opening-row { grid-template-columns: 1fr 1fr; }
+  .opening-row > :first-child { grid-column: 1 / -1; padding-bottom: 0; }
 }

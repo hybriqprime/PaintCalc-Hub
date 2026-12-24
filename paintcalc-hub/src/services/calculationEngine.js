@@ -30,26 +30,32 @@ function nonNegative(value, label) {
 
 // ---------- 1. Area calculators (one per kind of surface) ----------
 
-// Adds up the doors and windows listed one by one on a room.
-// Each opening is { kind: 'door' | 'window', width, height, quantity } in metres.
+const OPENING_KINDS = ['door', 'window', 'other'];
+
+// Adds up the doors, windows and other openings listed one by one on a room.
+// Each opening is { kind: 'door' | 'window' | 'other', label, width, height, quantity }
+// in metres. Nothing is assumed: every opening brings its own size.
 function calculateOpeningsArea(room, wallHeight) {
   const label = room.name || 'Room';
   let total = 0;
 
   for (const opening of room.openings || []) {
-    if (opening.kind !== 'door' && opening.kind !== 'window') {
-      throw new Error(`${label}: each opening must be a door or a window`);
+    if (!OPENING_KINDS.includes(opening.kind)) {
+      throw new Error(`${label}: each opening must be a door, a window or another opening`);
     }
-    const kind = opening.kind;
-    const width = positive(opening.width, `${label}: ${kind} width`);
-    const height = positive(opening.height, `${label}: ${kind} height`);
-    const quantity = positive(opening.quantity ?? 1, `${label}: ${kind} quantity`);
+
+    // Doors and windows are named by their kind; other openings by the name typed in
+    const name = opening.kind === 'other' ? opening.label || 'opening' : opening.kind;
+    const width = positive(opening.width, `${label}: ${name} width`);
+    const height = positive(opening.height, `${label}: ${name} height`);
+    const quantity = positive(opening.quantity ?? 1, `${label}: ${name} quantity`);
 
     if (!Number.isInteger(quantity)) {
-      throw new Error(`${label}: ${kind} quantity must be a whole number`);
+      throw new Error(`${label}: ${name} quantity must be a whole number`);
     }
     if (height > wallHeight) {
-      throw new Error(`${label}: a ${kind} is taller than the wall`);
+      const what = opening.kind === 'other' ? name : `a ${opening.kind}`;
+      throw new Error(`${label}: ${what} is taller than the wall`);
     }
     total += width * height * quantity;
   }
