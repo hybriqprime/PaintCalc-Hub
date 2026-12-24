@@ -30,17 +30,53 @@ function nonNegative(value, label) {
 
 // ---------- 1. Area calculators (one per kind of surface) ----------
 
-// Walls: 2 × (length + width) × height, minus doors and windows
+// Adds up the doors and windows listed one by one on a room.
+// Each opening is { kind: 'door' | 'window', width, height, quantity } in metres.
+function calculateOpeningsArea(room, wallHeight) {
+  const label = room.name || 'Room';
+  let total = 0;
+
+  for (const opening of room.openings || []) {
+    if (opening.kind !== 'door' && opening.kind !== 'window') {
+      throw new Error(`${label}: each opening must be a door or a window`);
+    }
+    const kind = opening.kind;
+    const width = positive(opening.width, `${label}: ${kind} width`);
+    const height = positive(opening.height, `${label}: ${kind} height`);
+    const quantity = positive(opening.quantity ?? 1, `${label}: ${kind} quantity`);
+
+    if (!Number.isInteger(quantity)) {
+      throw new Error(`${label}: ${kind} quantity must be a whole number`);
+    }
+    if (height > wallHeight) {
+      throw new Error(`${label}: a ${kind} is taller than the wall`);
+    }
+    total += width * height * quantity;
+  }
+
+  return total;
+}
+
+// Walls, minus doors and windows. Two ways to measure:
+//   whole room (measureAs 'room'): 2 × (length + width) × height  = four walls
+//   one wall   (measureAs 'wall'): width × height                 = a single wall
 function calculateWallArea(room, { doorAreaM2, windowAreaM2 }) {
   const label = room.name || 'Room';
-  const length = positive(room.length, `${label}: length`);
+  const oneWall = room.measureAs === 'wall';
+
+  // A single wall has no length: it is just width × height
+  const length = oneWall ? 0 : positive(room.length, `${label}: length`);
   const width = positive(room.width, `${label}: width`);
   const height = positive(room.height, `${label}: height`);
   const doors = nonNegative(room.doors ?? 0, `${label}: doors`);
   const windows = nonNegative(room.windows ?? 0, `${label}: windows`);
 
-  const grossArea = 2 * (length + width) * height;
-  const deductions = doors * doorAreaM2 + windows * windowAreaM2;
+  const grossArea = oneWall ? width * height : 2 * (length + width) * height;
+
+  // Older projects: counts × the standard sizes. Newer ones: each opening measured.
+  // Both are added, so a room can use either (or both).
+  const countedDeductions = doors * doorAreaM2 + windows * windowAreaM2;
+  const deductions = countedDeductions + calculateOpeningsArea(room, height);
   const netArea = grossArea - deductions;
 
   if (netArea <= 0) {
@@ -49,8 +85,8 @@ function calculateWallArea(room, { doorAreaM2, windowAreaM2 }) {
   return { grossArea, deductions, netArea };
 }
 
-// Ceiling: length × width (no doors or windows to deduct)
-function calculateCeilingArea(room) {
+// Floor or ceiling: length × width (nothing to deduct)
+function calculateFlatArea(room) {
   const label = room.name || 'Room';
   const length = positive(room.length, `${label}: length`);
   const width = positive(room.width, `${label}: width`);
@@ -63,7 +99,8 @@ function calculateCeilingArea(room) {
 const AREA_CALCULATORS = {
   interior_wall: calculateWallArea,
   exterior_wall: calculateWallArea,
-  ceiling: calculateCeilingArea,
+  ceiling: calculateFlatArea,
+  floor: calculateFlatArea,
 };
 
 function calculateRoomArea(room, options) {
@@ -216,7 +253,7 @@ function assertProductUsable(product, surfaceType) {
 
 /**
  * input = {
- *   rooms: [ { name, length, width, height, doors, windows, surfaceType, coats } ],
+ *   rooms: [ { name, measureAs, length, width, height, openings, surfaceType, coats } ],
  *   productsBySurface: { interior_wall: <product>, ceiling: <product>, ... },
  *   coloursBySurface: { interior_wall: 'Light', ... },   (optional)
  *   wastagePercentage, doorAreaM2, windowAreaM2, labourCost, sundriesCost

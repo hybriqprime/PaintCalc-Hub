@@ -1,9 +1,29 @@
 import { api } from '../api.js';
 import { esc, money, surfaceLabel } from '../utils.js';
 
-// These must match the surface types in src/config/surfaceTypes.js
-const SURFACES = ['interior_wall', 'exterior_wall', 'ceiling'];
 const STEPS = ['Project Information', 'Measurements', 'Products', 'Estimate', 'Quotation'];
+
+// The three ways to measure. Each one decides which surfaces can be chosen
+// and which boxes the form shows. These surface names must match
+// src/config/surfaceTypes.js.
+//   walls: all four walls of a room (length × width × height)
+//   flat:  a floor or ceiling      (length × width)
+//   wall:  a single wall           (width × height)
+const METHODS = {
+  walls: { label: 'Walls of a room (length × width × height)', surfaces: ['interior_wall', 'exterior_wall'] },
+  flat: { label: 'Floor or ceiling (length × width)', surfaces: ['ceiling', 'floor'] },
+  wall: { label: 'Single wall (width × height)', surfaces: ['interior_wall', 'exterior_wall'] },
+};
+const FLAT_SURFACES = ['ceiling', 'floor'];
+const isFlat = (surfaceType) => FLAT_SURFACES.includes(surfaceType);
+
+// Starting sizes (metres) for a new door or window line. They are only
+// suggestions: the painter changes them to the real measurements.
+// They equal the standard sizes the server uses for older projects.
+const STANDARD_OPENINGS = {
+  door: { width: 0.9, height: 2.1 },
+  window: { width: 1.2, height: 1.2 },
+};
 
 // Everything the wizard remembers lives in ONE object.
 // (In React this becomes useState.)
@@ -79,17 +99,35 @@ async function loadProject(id) {
     location: project.location,
     projectType: project.projectType,
   };
+
   // Keep only the fields the wizard uses (drops database ids)
-  state.rooms = project.rooms.map((r) => ({
-    name: r.name,
-    surfaceType: r.surfaceType,
-    length: r.length,
-    width: r.width,
-    height: r.height,
-    doors: r.doors,
-    windows: r.windows,
-    coats: r.coats,
-  }));
+  state.rooms = project.rooms.map((r) => {
+    const openings = (r.openings || []).map((o) => ({
+      kind: o.kind,
+      width: o.width,
+      height: o.height,
+      quantity: o.quantity,
+    }));
+
+    // Older projects stored only counts. Show them as openings of the standard
+    // sizes (the same sizes the server used), so they can be checked and changed.
+    if (r.doors > 0) openings.push({ kind: 'door', ...STANDARD_OPENINGS.door, quantity: r.doors });
+    if (r.windows > 0) openings.push({ kind: 'window', ...STANDARD_OPENINGS.window, quantity: r.windows });
+
+    return {
+      name: r.name,
+      surfaceType: r.surfaceType,
+      measureAs: r.measureAs || 'room', // older projects were all measured as whole rooms
+      length: r.length,
+      width: r.width,
+      height: r.height,
+      doors: 0,
+      windows: 0,
+      openings,
+      coats: r.coats,
+    };
+  });
+
   for (const item of project.selectedProducts) {
     state.selected[item.surfaceType] = item.product;
     state.bands[item.surfaceType] = item.colourBand || '';
@@ -163,27 +201,70 @@ function step1(body, redraw) {
   };
 }
 
-// ---------- Step 2: Measurements ----------
+// ---------- Step 2: Measurements (three methods) ----------
+
+// One door or window line: width, height and how many of that size
+function openingRow(kind) {
+  const std = STANDARD_OPENINGS[kind];
+  return `
+    <div class="opening-row" data-kind="${kind}">
+      <strong>${kind === 'door' ? 'Door' : 'Window'}</strong>
+      <label>Width (m)<input class="op-width" type="number" step="0.01" min="0.01" value="${std.width}" required></label>
+      <label>Height (m)<input class="op-height" type="number" step="0.01" min="0.01" value="${std.height}" required></label>
+      <label>Qty<input class="op-qty" type="number" step="1" min="1" value="1" required></label>
+      <button type="button" class="btn small danger remove-opening">Remove</button>
+    </div>`;
+}
+
+// For the room list, e.g. "1 × door 0.9 × 2.1 m"
+function openingsText(room) {
+  if (isFlat(room.surfaceType)) return '—';
+  if (!room.openings || room.openings.length === 0) return '<span class="muted">none</span>';
+  return room.openings
+    .map((o) => `${o.quantity} × ${o.kind} ${o.width} × ${o.height} m`)
+    .join('<br>');
+}
+
+// For the room list: the sizes that were entered
+function sizeText(r) {
+  if (isFlat(r.surfaceType)) return `${r.length} × ${r.width}`;
+  if (r.measureAs === 'wall') return `One wall: ${r.width} × ${r.height}`;
+  return `${r.length} × ${r.width} × ${r.height}`;
+}
 
 function step2(body, redraw) {
   body.innerHTML = `
     <h2>Step 2 — Measurements</h2>
-    <p class="muted">Enter sizes in metres. To paint the walls and the ceiling of one room, add two lines: one for the walls and one for the ceiling.</p>
+    <p class="muted">Enter sizes in metres. Choose how to measure each area: <strong>walls of a room</strong> (all four walls from length, width and height), a <strong>floor or ceiling</strong> (length × width), or a <strong>single wall</strong> (width × height). Add one line for each area to be painted.</p>
 
     <form id="room-form" class="form-grid">
-      <label>Room / area name *<input name="name" required placeholder="e.g. Bedroom 1 walls"></label>
-      <label>Surface type
-        <select name="surfaceType">
-          ${SURFACES.map((s) => `<option value="${s}">${surfaceLabel(s)}</option>`).join('')}
+      <label>Area name *<input name="name" required placeholder="e.g. Bedroom 1 walls, Bedroom 1 ceiling, or Front wall"></label>
+      <label>Measure as
+        <select name="method">
+          ${Object.entries(METHODS)
+            .map(([key, m]) => `<option value="${key}">${m.label}</option>`)
+            .join('')}
         </select>
       </label>
-      <label>Length (m)<input name="length" type="number" step="0.01" min="0.01" required></label>
-      <label>Width (m)<input name="width" type="number" step="0.01" min="0.01" required></label>
-      <label>Height (m)<input name="height" type="number" step="0.01" min="0.01"></label>
-      <label>Doors<input name="doors" type="number" step="1" min="0" value="0"></label>
-      <label>Windows<input name="windows" type="number" step="1" min="0" value="0"></label>
+      <label>Surface
+        <select name="surfaceType"></select>
+      </label>
+      <label id="length-label">Length (m)<input name="length" type="number" step="0.01" min="0.01" required></label>
+      <label><span id="width-text">Width (m)</span><input name="width" type="number" step="0.01" min="0.01" required></label>
+      <label id="height-label">Height (m)<input name="height" type="number" step="0.01" min="0.01" required></label>
       <label>Coats<input name="coats" type="number" step="1" min="1" value="2" required></label>
-      <div class="actions full"><button class="btn" type="submit">+ Add room</button></div>
+
+      <div class="openings full" id="openings-block">
+        <strong>Doors and windows</strong>
+        <p class="muted">Measure each opening. The sizes shown are only starting values, so change them to the real ones. Use Qty when several are the same size.</p>
+        <div id="openings"></div>
+        <div class="actions">
+          <button type="button" class="btn small" id="add-door">+ Add door</button>
+          <button type="button" class="btn small" id="add-window">+ Add window</button>
+        </div>
+      </div>
+
+      <div class="actions full"><button class="btn" type="submit">+ Add area</button></div>
     </form>
 
     <div id="room-list"></div>
@@ -194,32 +275,65 @@ function step2(body, redraw) {
     </div>`;
 
   const form = body.querySelector('#room-form');
+  const methodSelect = form.querySelector('[name=method]');
   const surfaceSelect = form.querySelector('[name=surfaceType]');
+  const lengthLabel = form.querySelector('#length-label');
+  const lengthInput = form.querySelector('[name=length]');
+  const heightLabel = form.querySelector('#height-label');
+  const heightInput = form.querySelector('[name=height]');
+  const widthText = form.querySelector('#width-text');
+  const openingsBlock = form.querySelector('#openings-block');
+  const openingsBox = form.querySelector('#openings');
 
-  // A ceiling has no height, doors or windows, so we switch those boxes off
-  function syncSurface() {
-    const isCeiling = surfaceSelect.value === 'ceiling';
-    for (const name of ['height', 'doors', 'windows']) {
-      const input = form.querySelector(`[name=${name}]`);
-      input.disabled = isCeiling;
-      input.required = name === 'height' && !isCeiling;
-    }
+  // Shows only what the chosen method needs.
+  // (Disabled boxes are skipped by the browser's form checks and the form data.)
+  function syncForm() {
+    const method = methodSelect.value;
+    const flat = method === 'flat';
+    const oneWall = method === 'wall';
+
+    // Surface choices for this method (keeps the current one if it is still allowed)
+    const current = surfaceSelect.value;
+    surfaceSelect.innerHTML = METHODS[method].surfaces
+      .map((s) => `<option value="${s}" ${s === current ? 'selected' : ''}>${surfaceLabel(s)}</option>`)
+      .join('');
+
+    lengthLabel.hidden = oneWall; // a single wall has no length
+    lengthInput.disabled = oneWall;
+    lengthInput.required = !oneWall;
+
+    widthText.textContent = oneWall ? 'Wall width (m)' : 'Width (m)';
+
+    heightLabel.hidden = flat; // a floor or ceiling has no height
+    heightInput.disabled = flat;
+    heightInput.required = !flat;
+
+    openingsBlock.hidden = flat; // no doors or windows on a floor or ceiling
+    openingsBox.querySelectorAll('input').forEach((input) => {
+      input.disabled = flat;
+    });
   }
-  surfaceSelect.onchange = syncSurface;
-  syncSurface();
+  methodSelect.onchange = syncForm;
+  syncForm();
+
+  // One listener handles the add and remove buttons, including lines added later
+  form.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t.id === 'add-door') openingsBox.insertAdjacentHTML('beforeend', openingRow('door'));
+    else if (t.id === 'add-window') openingsBox.insertAdjacentHTML('beforeend', openingRow('window'));
+    else if (t.classList.contains('remove-opening')) t.closest('.opening-row').remove();
+  });
 
   function drawRooms() {
     const box = body.querySelector('#room-list');
     if (state.rooms.length === 0) {
-      box.innerHTML = '<p class="muted">No rooms added yet.</p>';
+      box.innerHTML = '<p class="muted">No areas added yet.</p>';
       return;
     }
-    const size = (r) =>
-      r.surfaceType === 'ceiling' ? `${r.length} × ${r.width}` : `${r.length} × ${r.width} × ${r.height}`;
 
     box.innerHTML = `
       <div class="table-wrap"><table>
-        <thead><tr><th>Area</th><th>Surface</th><th>Size (m)</th><th class="num">Doors</th><th class="num">Windows</th><th class="num">Coats</th><th></th></tr></thead>
+        <thead><tr><th>Area</th><th>Surface</th><th>Size (m)</th><th>Doors and windows</th><th class="num">Coats</th><th></th></tr></thead>
         <tbody>
           ${state.rooms
             .map(
@@ -227,9 +341,8 @@ function step2(body, redraw) {
             <tr>
               <td>${esc(r.name)}</td>
               <td>${surfaceLabel(r.surfaceType)}</td>
-              <td>${size(r)}</td>
-              <td class="num">${r.doors}</td>
-              <td class="num">${r.windows}</td>
+              <td>${sizeText(r)}</td>
+              <td>${openingsText(r)}</td>
               <td class="num">${r.coats}</td>
               <td><button class="btn small danger" data-remove="${i}">Remove</button></td>
             </tr>`
@@ -249,30 +362,57 @@ function step2(body, redraw) {
 
   form.onsubmit = (e) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(form)); // disabled boxes are left out
-    const isCeiling = data.surfaceType === 'ceiling';
+    const data = Object.fromEntries(new FormData(form)); // only the named boxes; disabled ones are left out
+    const flat = data.method === 'flat';
+    const oneWall = data.method === 'wall';
+    const height = flat ? 0 : Number(data.height);
+
+    const openings = flat
+      ? []
+      : [...openingsBox.querySelectorAll('.opening-row')].map((row) => ({
+          kind: row.dataset.kind,
+          width: Number(row.querySelector('.op-width').value),
+          height: Number(row.querySelector('.op-height').value),
+          quantity: Number(row.querySelector('.op-qty').value),
+        }));
+
+    // A quick check so the painter sees the problem straight away
+    if (openings.some((o) => o.height > height)) {
+      showError(body, 'A door or window is taller than the wall. Check the heights.');
+      return;
+    }
+    body.querySelector('#error').innerHTML = '';
 
     state.rooms.push({
       name: data.name.trim(),
       surfaceType: data.surfaceType,
-      length: Number(data.length),
+      measureAs: oneWall ? 'wall' : 'room',
+      length: oneWall ? 0 : Number(data.length), // a single wall has no length
       width: Number(data.width),
-      height: isCeiling ? 0 : Number(data.height),
-      doors: isCeiling ? 0 : Number(data.doors || 0),
-      windows: isCeiling ? 0 : Number(data.windows || 0),
+      height,
+      doors: 0, // counts are only used by older projects
+      windows: 0,
+      openings,
       coats: Number(data.coats),
     });
 
     state.estimate = null;
+
+    // Clear the form, but keep the chosen method and surface (handy for line after line)
+    const keepMethod = methodSelect.value;
+    const keepSurface = surfaceSelect.value;
     form.reset();
-    syncSurface();
+    methodSelect.value = keepMethod;
+    openingsBox.innerHTML = '';
+    syncForm();
+    surfaceSelect.value = keepSurface;
     drawRooms();
   };
 
   body.querySelector('#back').onclick = () => { state.step = 1; redraw(); };
   body.querySelector('#next').onclick = () => {
     if (state.rooms.length === 0) {
-      showError(body, 'Add at least one room or area first.');
+      showError(body, 'Add at least one area first.');
       return;
     }
     state.step = 3;

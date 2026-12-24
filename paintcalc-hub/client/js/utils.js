@@ -20,6 +20,7 @@ const SURFACE_LABELS = {
   interior_wall: 'Interior wall',
   exterior_wall: 'Exterior wall',
   ceiling: 'Ceiling',
+  floor: 'Floor',
 };
 
 export function surfaceLabel(type) {

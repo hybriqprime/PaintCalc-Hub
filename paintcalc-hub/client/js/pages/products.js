@@ -2,7 +2,7 @@ import { api, getUser } from '../api.js';
 import { esc, money, surfaceLabel } from '../utils.js';
 
 // These must match the surface types in src/config/surfaceTypes.js
-const SURFACES = ['interior_wall', 'exterior_wall', 'ceiling'];
+const SURFACES = ['interior_wall', 'exterior_wall', 'ceiling', 'floor'];
 
 // An empty box means "not set" (null), never zero
 const number = (value) => (value === '' ? null : Number(value));
