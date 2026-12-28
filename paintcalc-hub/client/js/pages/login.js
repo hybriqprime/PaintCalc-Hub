@@ -9,13 +9,15 @@ export function renderLogin(root) {
     root.innerHTML = `
       <div class="auth-wrap">
         <div class="card auth-card">
-          <h1>🎨 PaintCalc Hub</h1>
-          <p class="muted">Measure, estimate and quote paint jobs in minutes.</p>
+          <img class="auth-logo" src="/img/logo.png" alt="PaintCalc Hub">
+          <h1 class="sr-only">PaintCalc Hub</h1>
+          <p class="muted center">Measure, estimate and quote paint jobs in minutes.</p>
           <form id="auth-form">
             ${
               isLogin
                 ? ''
-                : `<label>Your name<input name="name" required></label>
+                : `<label>Invite code<input name="inviteCode" autocomplete="off" placeholder="From the person who invited you"></label>
+                   <label>Your name<input name="name" required></label>
                    <label>Business name (optional)<input name="businessName"></label>
                    <label>Phone (optional)<input name="phone" type="tel"></label>`
             }

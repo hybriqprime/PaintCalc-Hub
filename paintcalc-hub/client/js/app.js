@@ -41,7 +41,9 @@ function shell(activePage, user) {
   return `
     <div class="layout">
       <aside class="sidebar">
-        <div class="brand">🎨 PaintCalc Hub</div>
+        <a class="brand" href="#/dashboard">
+          <img class="brand-logo" src="/img/logo.png" alt="PaintCalc Hub">
+        </a>
         <nav>
           ${NAV.map(
             ([page, label]) =>

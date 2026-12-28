@@ -1,7 +1,57 @@
 /* Hidden things stay hidden, even on elements that have their own display style */
 [hidden] { display: none !important; }
 
-/* Product editor */
+/* ---------- Brand colours (taken from the PaintCalc Hub logo) ---------- */
+:root {
+  --primary: #09326a; /* logo navy */
+  --accent: #fec20f; /* logo yellow */
+  --navy-dark: #072653; /* sidebar */
+}
+
+/* Visible keyboard focus */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.sidebar :focus-visible { outline-color: var(--accent); }
+
+/* Text for screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Sidebar and logo ---------- */
+.sidebar { background: var(--navy-dark); }
+.brand { display: block; padding: 0 4px; }
+.brand-logo {
+  display: block;
+  width: 100%;
+  max-width: 210px;
+  height: auto;
+  background: #fff; /* the logo has a white background */
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.sidebar nav a { color: #c9d8f2; }
+.sidebar nav a:hover { background: rgba(255, 255, 255, 0.1); }
+.sidebar nav a.active { background: var(--accent); color: var(--primary); font-weight: 700; }
+.who { color: #c9d8f2; }
+
+/* ---------- Login page ---------- */
+.auth-logo {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto 8px;
+}
+
+/* ---------- Product editor ---------- */
 .pack-row {
   display: grid;
   grid-template-columns: 1fr 1fr auto;
